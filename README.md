@@ -1,9 +1,9 @@
-# Auction Bot Plus 1.1.2
+# Auction Bot Plus 1.1.3
 
 <div align="center">
 
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.2-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
+[![Version](https://img.shields.io/badge/Version-1.1.3-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
 
 </div>
 

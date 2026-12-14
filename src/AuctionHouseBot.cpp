@@ -1428,7 +1428,9 @@ bool AuctionHouseBot::IsQuoteOnlyItem(uint32 item)
         return false;
     auto proto = sObjectMgr->GetItemTemplate(item);
     return proto && proto->Bonding != BIND_WHEN_PICKED_UP && proto->Bonding != BIND_QUEST_ITEM
-        && !proto->IsConjuredConsumable() && proto->Duration == 0 && proto->Quality < ITEM_QUALITY_ARTIFACT
+        && !proto->IsConjuredConsumable() && proto->Duration == 0
+        // mod-guild-garden gives its Northrend seeds and Mulch the gold colour of their tier
+        && (proto->Quality < ITEM_QUALITY_ARTIFACT || IsGardenItem(item))
         && proto->Class != ITEM_CLASS_MONEY;
 }
 
