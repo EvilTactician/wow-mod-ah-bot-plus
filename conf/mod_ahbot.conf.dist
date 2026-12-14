@@ -1163,6 +1163,12 @@ AuctionHouseBot.CraftedPricing.Enabled = false
 # Valid range 0..10. Invalid/nonfinite values fall back to 0.15.
 AuctionHouseBot.CraftedPricing.ProfitMargin = 0.15
 
+# mod-guild-garden (only when that module is installed): a seed is priced at this percent
+# of what the bot pays for the herb it grows, and garden items (seeds, Garden Sap, tools,
+# fertilisers, sprinklers) are never listed by the seller: players supply them. Splicing
+# makes seeds from seeds, so they never take a crafting price. Valid range above 0 to 100.
+AuctionHouseBot.GuildGarden.SeedPricePercent = 20
+
 # Shared-AH demand premium for the reviewed published Classic/TBC/Wrath phase-BiS
 # catalog in data/progression-bis/. Applied once, regardless of the number of specs
 # or phases that recommend an item. Phases coexist under Individual Progression;

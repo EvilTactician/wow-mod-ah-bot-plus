@@ -1,9 +1,9 @@
-# Auction Bot Plus 1.1.1
+# Auction Bot Plus 1.1.2
 
 <div align="center">
 
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.1-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
+[![Version](https://img.shields.io/badge/Version-1.1.2-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
 
 </div>
 
@@ -221,6 +221,13 @@ To check the generated runtime membership against the source catalog:
 python3 tools/build_bis_header.py --check
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+## Guild garden
+
+With [mod-guild-garden](https://github.com/EvilTactician/mod-guild-garden) installed, the bot prices its seeds and leaves its goods to players; without it, nothing changes.
+ - A seed is priced at `AuctionHouseBot.GuildGarden.SeedPricePercent` (default 20) percent of what the bot pays for the herb it grows. Splicing makes seeds from seeds, so seeds never take a crafting price, which would compound the margin tier after tier.
+ - Garden items (seeds, Garden Sap, tools, fertilisers, sprinklers, garden recipes) are never listed by the seller or kept as material stock. The buyer still buys them at those prices.
+ - Shears, sprinklers and fertilisers are priced from their recipes like any other craft.
 
 ## Stable faction prices and naturally supplied commodities
 
