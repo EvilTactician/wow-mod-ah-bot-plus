@@ -33,6 +33,10 @@
 #include "ItemTemplate.h"
 #include "SharedDefines.h"
 #include "SpellMgr.h"
+#if __has_include("GuildGardenApi.h")
+#include "GuildGardenApi.h"
+#define AHBOT_GUILD_GARDEN 1
+#endif
 #include <cmath>
 #include <sstream>
 
@@ -318,6 +322,21 @@ void AuctionHouseBot::CalculateItemValue(ItemTemplate const* itemProto, uint64& 
             else
                 outBidPrice = outBuyoutPrice;
 
+            return;
+        }
+    }
+
+    // mod-guild-garden: a seed is worth a share of the herb it grows. Splicing makes seeds from
+    // seeds, so pricing them as crafts would compound the margin tier after tier.
+    auto seed = GardenSeedHerbs.find(itemProto->ItemId);
+    if (seed != GardenSeedHerbs.end())
+    {
+        if (ItemTemplate const* herb = sObjectMgr->GetItemTemplate(seed->second))
+        {
+            uint64 herbBid = 0, herbBuyout = 0;
+            CalculateItemValue(herb, herbBid, herbBuyout, referenceQuote);
+            outBuyoutPrice = std::max<uint64>(1, uint64(herbBuyout * GardenSeedPricePercent / 100.0f));
+            outBidPrice = std::max<uint64>(1, uint64(herbBid * GardenSeedPricePercent / 100.0f));
             return;
         }
     }
@@ -1045,7 +1064,7 @@ void AuctionHouseBot::PopulateCraftedPricing()
         auto proto = sObjectMgr->GetItemTemplate(id);
         uint64 bid = 0, buyout = 0;
         CalculateItemValue(proto, bid, buyout, true);
-        item.independentSupply = independentlySupplied.count(id) != 0;
+        item.independentSupply = independentlySupplied.count(id) != 0 || GardenSeedHerbs.count(id) != 0;
         item.vendor = proto->SellPrice;
         item.quote = std::max<double>(std::max<uint64>(buyout, proto->SellPrice), GetCategoryFloor(proto));
         // Buyer cost only: crafting from NPC-bought materials must not pay when sold to the bot.
@@ -1282,10 +1301,10 @@ void AuctionHouseBot::PopulateMaterialStock()
         auto proto = sObjectMgr->GetItemTemplate(id);
         if (!proto || proto->Bonding == BIND_WHEN_PICKED_UP || proto->Bonding == BIND_QUEST_ITEM
             || proto->IsConjuredConsumable() || proto->Duration != 0
-            || MaterialStockExcludedItems.count(id))
+            || MaterialStockExcludedItems.count(id) || IsGardenItem(id))
         {
             ++excluded;
-            LOG_INFO("module", "AHBot material stock: excluded item {} (missing, bound, temporary or explicitly excluded)", id);
+            LOG_INFO("module", "AHBot material stock: excluded item {} (missing, bound, temporary, a guild garden item or explicitly excluded)", id);
             continue;
         }
         MaterialStockItems.push_back(id);
@@ -1405,15 +1424,27 @@ bool AuctionHouseBot::IsQuoteOnlyItem(uint32 item)
 {
     if (!CraftedPricingReady)
         PopulateCraftedPricing();
-    if (!CraftedQuoteItems.count(item) || MaterialStockExcludedItems.count(item))
+    if ((!CraftedQuoteItems.count(item) && !GardenSeedHerbs.count(item)) || MaterialStockExcludedItems.count(item))
         return false;
     auto proto = sObjectMgr->GetItemTemplate(item);
     return proto && proto->Bonding != BIND_WHEN_PICKED_UP && proto->Bonding != BIND_QUEST_ITEM
-        && !proto->IsConjuredConsumable() && proto->Duration == 0 && proto->Quality < ITEM_QUALITY_ARTIFACT
+        && !proto->IsConjuredConsumable() && proto->Duration == 0
+        // mod-guild-garden gives its Northrend seeds and Mulch the gold colour of their tier
+        && (proto->Quality < ITEM_QUALITY_ARTIFACT || IsGardenItem(item))
         && proto->Class != ITEM_CLASS_MONEY;
 }
 
 // The same deterministic seller path used for new listings, cached until config/candidates reload.
+bool AuctionHouseBot::IsGardenItem(uint32 item) const
+{
+#ifdef AHBOT_GUILD_GARDEN
+    return GuildGardenApi::IsGardenItem(item);
+#else
+    (void)item;
+    return false;
+#endif
+}
+
 uint64 AuctionHouseBot::GetSellerQuote(uint32 item, uint32 house)
 {
     if (!StableSellerPrices || !SellingBotEnabled || !IsModuleEnabled() || (!CatalogCandidates.count(item) && !IsQuoteOnlyItem(item)))
@@ -1631,6 +1662,14 @@ void AuctionHouseBot::PopulateItemCandidatesAndProportions()
                     continue;
                 }
             }
+        }
+
+        // mod-guild-garden items are for players to supply
+        if (IsGardenItem(itr->second.ItemId))
+        {
+            if (debug_Out_Filters)
+                LOG_ERROR("module", "AuctionHouseBot: Item {} disabled (mod-guild-garden item)", itr->second.ItemId);
+            continue;
         }
 
         // Disabled items by Id
@@ -3202,6 +3241,14 @@ void AuctionHouseBot::InitializeConfiguration()
     CraftedPricingMargin = sConfigMgr->GetOption<float>("AuctionHouseBot.CraftedPricing.ProfitMargin", 0.15f);
     if (!std::isfinite(CraftedPricingMargin) || CraftedPricingMargin < 0 || CraftedPricingMargin > 10)
         CraftedPricingMargin = 0.15f;
+    GardenSeedPricePercent = sConfigMgr->GetOption<float>("AuctionHouseBot.GuildGarden.SeedPricePercent", 20.0f);
+    if (!std::isfinite(GardenSeedPricePercent) || GardenSeedPricePercent <= 0 || GardenSeedPricePercent > 100)
+        GardenSeedPricePercent = 20.0f;
+    GardenSeedHerbs.clear();
+#ifdef AHBOT_GUILD_GARDEN
+    for (GuildGardenApi::SeedHerb const& seed : GuildGardenApi::Seeds())
+        GardenSeedHerbs[seed.seed] = seed.herb;
+#endif
     RecipePricingEnabled = sConfigMgr->GetOption<bool>("AuctionHouseBot.RecipePricing.Enabled", false);
     RecipePricingPercent = std::min(1000u, sConfigMgr->GetOption<uint32>("AuctionHouseBot.RecipePricing.ProducedItemPercent", 50));
     RecipePricingBisPercent = std::min(1000u, sConfigMgr->GetOption<uint32>("AuctionHouseBot.RecipePricing.BisProducedItemPercent", 100));

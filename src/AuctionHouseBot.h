@@ -153,6 +153,11 @@ private:
     std::map<double, AhBotPricing::Model> CraftedPricingModels;
     std::unordered_set<uint32> CraftedQuoteItems; // made or used by a priced recipe
     std::map<std::tuple<uint32, uint32, uint32>, double> VendorBagPurchasePrices;
+    // mod-guild-garden: the herb each seed grows (a seed is priced at a share of it), when the
+    // garden is installed; its items are left for players to supply.
+    std::unordered_map<uint32, uint32> GardenSeedHerbs;
+    float GardenSeedPricePercent = 20.0f;
+    bool IsGardenItem(uint32 item) const;
     bool RecipePricingEnabled = false;
     uint32 RecipePricingPercent = 50;
     uint32 RecipePricingBisPercent = 100;
