@@ -1559,9 +1559,13 @@ void AuctionHouseBot::PopulateItemCandidatesAndProportions()
     {
         std::unordered_set<uint32> vendors;
         for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
-            for (uint32 entry : {data.id, data.id2, data.id3})
-                if (entry)
-                    vendors.insert(entry);
+        {
+            vendors.insert(data.id);
+            // Other NPCs the same spawn can appear as
+            if (SpawnEntryList const* spawnEntries = sObjectMgr->GetSpawnEntries(SPAWN_TYPE_CREATURE, spawnId))
+                for (SpawnEntryChoice const& choice : *spawnEntries)
+                    vendors.insert(choice.entry);
+        }
         for (uint32 entry : vendors)
         {
             VendorItemData const* items = sObjectMgr->GetNpcVendorItemList(entry);

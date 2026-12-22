@@ -3,7 +3,7 @@
 <div align="center">
 
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.3-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
+[![Version](https://img.shields.io/badge/Version-1.1.4-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
 
 </div>
 
@@ -18,7 +18,7 @@ This is a fork of the auction house bot for AzerothCore.  This fork gives a much
  - A bunch of QoL features that don't get their own row here
 
 ## Requirements
-Requires an AzerothCore version that is caught up to at least change set 3f46e05 (https://github.com/azerothcore/azerothcore-wotlk/commit/3f46e05d3691895b6b8a5b3832d17ecb1e210791)
+Requires an AzerothCore version that is caught up to at least change set 2982cc1 (https://github.com/azerothcore/azerothcore-wotlk/commit/2982cc1a3397c3c820db363960b3d23cd3a73699)
 
 ## Installation
 
