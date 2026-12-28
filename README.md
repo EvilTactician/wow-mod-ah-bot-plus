@@ -1,4 +1,4 @@
-# Auction Bot Plus 1.1.4-alpha
+# Auction Bot Plus 1.2.0
 
 <div align="center">
 
