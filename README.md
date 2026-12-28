@@ -3,7 +3,7 @@
 <div align="center">
 
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.4--alpha-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
+[![Version](https://img.shields.io/badge/Version-1.2.0-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
 
 </div>
 
