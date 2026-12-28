@@ -1,9 +1,9 @@
-# Auction Bot Plus 1.1.3
+# Auction Bot Plus 1.2.1
 
 <div align="center">
 
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.4-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
+[![Version](https://img.shields.io/badge/Version-1.2.1-green)](https://github.com/EvilTactician/wow-mod-ah-bot-plus)
 
 </div>
 
@@ -221,6 +221,10 @@ To check the generated runtime membership against the source catalog:
 python3 tools/build_bis_header.py --check
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+## Profession equipment
+
+With [mod-retail-professions](https://github.com/EvilTactician/wow-mod-retail-professions) installed, the reference buyer pays `AuctionHouseBot.Buyer.ReferencePricing.ProfessionGearPercent` (default 60) percent of its usual crafted offer for that module's profession equipment, so making it to sell to the bot earns a little less than selling the materials. What the bot lists it for doesn't change; without the module, nothing does.
 
 ## Guild garden
 
