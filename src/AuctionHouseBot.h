@@ -208,6 +208,11 @@ private:
     bool ReferenceBuyerPricingEnabled = false;
     uint32 ReferenceBuyerMarketPercent = 80;
     uint32 ReferenceBuyerCraftedMarketPercent = 100;
+    // mod-retail-professions: its profession equipment (empty without that module), bought at
+    // this share of what the buyer pays for other crafts.
+    uint32 ReferenceBuyerProfessionGearPercent = 60;
+    std::unordered_set<uint32> ProfessionGearItems;
+    void PopulateProfessionGearItems();
     bool ReturnExpiredAuctionItemsToBot;
     uint32 CyclesBetweenBuyActionMin;
     uint32 CyclesBetweenBuyAction;
