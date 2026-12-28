@@ -1302,3 +1302,9 @@ AuctionHouseBot.Buyer.ReferencePricing.MarketPercent = 80
 # after the cut (15% by default); at ~87 it breaks even. Never above the seller quote, so
 # buying the bot's own listing and selling it back still loses the cut.
 AuctionHouseBot.Buyer.ReferencePricing.CraftedMarketPercent = 100
+# mod-retail-professions (only when that module is installed): its profession equipment is
+# bought at this percent of the offer above. The equipment is meant to be used: at the default
+# making it for the bot earns a little less than selling its materials would. What the bot
+# lists it for doesn't change. Integer range 1..100 (100 = like any other craft); invalid
+# values fall back to 60.
+AuctionHouseBot.Buyer.ReferencePricing.ProfessionGearPercent = 60

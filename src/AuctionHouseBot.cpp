@@ -1249,6 +1249,9 @@ bool AuctionHouseBot::GetReferenceBuyerOffer(uint32 item, uint32 house, std::uin
     uint32 percent = bis ? ProgressionBuyerMarketPercent
         : crafted ? ReferenceBuyerCraftedMarketPercent : ReferenceBuyerMarketPercent;
     offer = AhBotPricing::ReferenceBuyerOffer(reference, percent, npc == VendorPurchasePrices.end() ? 0 : npc->second);
+    // Profession equipment is made to be used: crafting it for the bot pays less than its materials.
+    if (crafted && ProfessionGearItems.count(item))
+        offer = offer * ReferenceBuyerProfessionGearPercent / 100;
     // The NPC gold price cap above already keeps vendor flipping from paying; only items a vendor
     // sells for something else (tokens) fall back to what a vendor gives for them.
     uint32 vendor = item < vendorItemsPrices.size() ? vendorItemsPrices[item] : UINT32_MAX;
@@ -1435,6 +1438,18 @@ bool AuctionHouseBot::IsQuoteOnlyItem(uint32 item)
 }
 
 // The same deterministic seller path used for new listings, cached until config/candidates reload.
+// mod-retail-professions keeps its equipment in a world table; without it the list stays empty.
+void AuctionHouseBot::PopulateProfessionGearItems()
+{
+    ProfessionGearItems.clear();
+    if (!WorldDatabase.Query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'mod_retail_professions_gear'"))
+        return;
+    if (QueryResult result = WorldDatabase.Query("SELECT entry FROM mod_retail_professions_gear"))
+        do
+            ProfessionGearItems.insert(result->Fetch()[0].Get<uint32>());
+        while (result->NextRow());
+}
+
 bool AuctionHouseBot::IsGardenItem(uint32 item) const
 {
 #ifdef AHBOT_GUILD_GARDEN
@@ -1544,6 +1559,7 @@ bool AuctionHouseBot::IsItemADisabledRecipeProducedClassSubclass(ItemTemplate co
 void AuctionHouseBot::PopulateItemCandidatesAndProportions()
 {
     PopulateMaterialStock();
+    PopulateProfessionGearItems();
     // Clear old list and rebuild it
     ItemCandidatesByItemClassAndQuality.clear();
     CatalogCandidates.clear();
@@ -3181,6 +3197,9 @@ void AuctionHouseBot::InitializeConfiguration()
     ReferenceBuyerCraftedMarketPercent = sConfigMgr->GetOption<uint32>("AuctionHouseBot.Buyer.ReferencePricing.CraftedMarketPercent", 100);
     if (ReferenceBuyerCraftedMarketPercent == 0 || ReferenceBuyerCraftedMarketPercent > 100)
         ReferenceBuyerCraftedMarketPercent = 100;
+    ReferenceBuyerProfessionGearPercent = sConfigMgr->GetOption<uint32>("AuctionHouseBot.Buyer.ReferencePricing.ProfessionGearPercent", 60);
+    if (ReferenceBuyerProfessionGearPercent == 0 || ReferenceBuyerProfessionGearPercent > 100)
+        ReferenceBuyerProfessionGearPercent = 60;
     AhBotPriceCatalog::buyerProvider = [](std::uint32_t item, std::uint32_t house, std::uint64_t& offer) {
         return auctionbot->GetReferenceBuyerOffer(item, house, offer);
     };
