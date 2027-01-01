@@ -29,9 +29,13 @@
 #include "Config.h"
 #include "Player.h"
 #include "WorldSession.h"
+#include "World.h"
+#include "WorldConfig.h"
 #include "DatabaseEnv.h"
+#include "DBCStores.h"
 #include "ItemTemplate.h"
 #include "SharedDefines.h"
+#include "SpellInfo.h"
 #include "SpellMgr.h"
 #if __has_include("GuildGardenApi.h")
 #include "GuildGardenApi.h"
